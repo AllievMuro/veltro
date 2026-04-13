@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veltro — Deterministic Replay Testing for Solana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0C0806;
+  --surface:#1A1410;
+  --accent:#C2722E;
+  --accent2:#E8A66A;
+  --text:#FEF3C7;
+  --muted:#8A7050;
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Karla',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Inter',sans-serif;line-height:1.2}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 5%;background:rgba(12,8,6,0.88);backdrop-filter:blur(12px);border-bottom:1px solid rgba(194,114,46,0.12)}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo svg{width:32px;height:32px;border-radius:8px}
+.nav-logo-text{font-family:'Inter',sans-serif;font-weight:600;font-size:18px;color:var(--text);letter-spacing:2px}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--accent2)}
+.btn-nav{background:linear-gradient(135deg,#C2722E,#E8A66A);color:#0C0806;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;padding:9px 22px;border-radius:10px;text-decoration:none;border:none;cursor:pointer}
+
+/* HERO */
+.hero{min-height:100vh;padding:120px 5% 80px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1200px;margin:0 auto;position:relative}
+.hero::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 60% 50% at 70% 40%,rgba(194,114,46,0.08) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hero-left{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(194,114,46,0.12);border:1px solid rgba(194,114,46,0.3);border-radius:100px;padding:6px 16px;font-size:12px;font-family:'Inter',sans-serif;font-weight:600;letter-spacing:1px;color:var(--accent2);text-transform:uppercase;margin-bottom:28px}
+.hero-badge span{width:6px;height:6px;border-radius:50%;background:var(--accent2)}
+.hero h1{font-size:clamp(36px,4.5vw,60px);font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-1px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#C2722E,#E8A66A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-tagline{font-size:18px;color:var(--muted);max-width:480px;margin-bottom:40px;line-height:1.7}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,#C2722E,#E8A66A);color:#0C0806;font-family:'Inter',sans-serif;font-weight:700;font-size:15px;padding:14px 32px;border-radius:var(--radius);text-decoration:none;display:inline-block}
+.btn-secondary{color:var(--accent2);font-family:'Inter',sans-serif;font-weight:600;font-size:15px;padding:14px 24px;border-radius:var(--radius);text-decoration:none;border:1px solid rgba(194,114,46,0.35);background:transparent}
+.hero-right{position:relative;z-index:1}
+.hero-visual{background:var(--surface);border:1px solid rgba(194,114,46,0.2);border-radius:var(--radius);padding:28px;font-family:'Courier New',monospace;font-size:13px;line-height:1.8;position:relative;overflow:hidden}
+.hero-visual::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#C2722E,#E8A66A)}
+.hero-visual-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot-r{background:#ff5f56}
+.dot-y{background:#ffbd2e}
+.dot-g{background:#27c93f}
+.code-comment{color:#8A7050}
+.code-cmd{color:#E8A66A}
+.code-path{color:#C2722E}
+.code-ok{color:#4ade80}
+.code-key{color:#93c5fd}
+.code-val{color:#fbbf24}
+.hero-logo-bg{display:flex;justify-content:center;align-items:center;margin-bottom:24px;opacity:0.15;position:absolute;top:50%;right:-40px;transform:translateY(-50%);pointer-events:none}
+
+/* SECTION COMMON */
+section{padding:80px 5%}
+.container{max-width:1200px;margin:0 auto}
+.section-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.section-title{font-size:clamp(28px,3.5vw,44px);font-weight:800;color:var(--text);margin-bottom:16px;letter-spacing:-0.5px}
+.section-sub{color:var(--muted);font-size:17px;max-width:560px;line-height:1.7}
+
+/* PROBLEM */
+.problem{background:var(--bg)}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+.problem-right{display:flex;flex-direction:column;gap:20px}
+.problem-card{background:var(--surface);border:1px solid rgba(194,114,46,0.15);border-radius:var(--radius);padding:24px 28px;display:flex;gap:16px;align-items:flex-start}
+.problem-icon{width:40px;height:40px;border-radius:10px;background:rgba(194,114,46,0.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.problem-card h4{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.problem-card p{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* FEATURES */
+.features{background:linear-gradient(180deg,#0C0806 0%,#130e0a 50%,#0C0806 100%)}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.feature-card{background:var(--surface);border:1px solid rgba(194,114,46,0.15);border-radius:var(--radius);padding:32px;position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#C2722E,transparent);opacity:0}
+.feature-card:hover::after{opacity:1}
+.feature-num{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent);margin-bottom:16px;display:block}
+.feature-card h3{font-family:'Inter',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:10px}
+.feature-card p{font-size:14px;color:var(--muted);line-height:1.7}
+.feature-accent{display:inline-block;margin-top:16px;font-size:12px;font-family:'Inter',sans-serif;font-weight:600;color:var(--accent2);letter-spacing:.5px}
+
+/* HOW IT WORKS */
+.how{background:var(--bg)}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;position:relative}
+.how-steps::before{content:'';position:absolute;top:28px;left:12.5%;right:12.5%;height:1px;background:linear-gradient(90deg,transparent,rgba(194,114,46,0.4),rgba(232,166,106,0.4),transparent)}
+.step{text-align:center;padding:0 16px;position:relative}
+.step-num{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#C2722E,#E8A66A);display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:800;font-size:18px;color:#0C0806;margin:0 auto 20px}
+.step h4{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px}
+.step p{font-size:13px;color:var(--muted);line-height:1.6}
+.step-tag{display:inline-block;margin-top:10px;font-size:11px;font-family:'Courier New',monospace;background:rgba(194,114,46,0.12);color:var(--accent2);padding:4px 10px;border-radius:6px}
+
+/* ROADMAP */
+.roadmap{background:linear-gradient(180deg,#0C0806,#130e0a)}
+.timeline{margin-top:56px;position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#C2722E,#E8A66A,rgba(194,114,46,0.2))}
+.tl-item{position:relative;margin-bottom:40px;padding-left:36px}
+.tl-dot{position:absolute;left:-40px;top:6px;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.tl-dot.done{background:linear-gradient(135deg,#C2722E,#E8A66A);border-color:transparent}
+.tl-dot.active{background:rgba(194,114,46,0.3);border-color:var(--accent2)}
+.tl-header{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.tl-quarter{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.tl-status{font-size:11px;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px}
+.tl-status.done{background:rgba(74,222,128,0.12);color:#4ade80}
+.tl-status.active{background:rgba(194,114,46,0.15);color:var(--accent2)}
+.tl-status.upcoming{background:rgba(138,112,80,0.15);color:var(--muted)}
+.tl-title{font-family:'Inter',sans-serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px}
+.tl-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.tl-pills{display:flex;flex-wrap:wrap;gap:8px}
+.tl-pill{font-size:12px;font-family:'Courier New',monospace;background:rgba(194,114,46,0.08);border:1px solid rgba(194,114,46,0.2);color:var(--muted);padding:4px 12px;border-radius:8px}
+
+/* TECH */
+.tech{background:var(--bg)}
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.tech-card{background:var(--surface);border:1px solid rgba(194,114,46,0.12);border-radius:12px;padding:20px;text-align:center}
+.tech-card .t-icon{font-size:22px;margin-bottom:8px}
+.tech-card h5{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.tech-card p{font-size:12px;color:var(--muted)}
+
+/* CTA */
+.cta-section{padding:80px 5%;background:linear-gradient(135deg,#1A1410,#0f0c08)}
+.cta-inner{max-width:760px;margin:0 auto;text-align:center;background:var(--surface);border:1px solid rgba(194,114,46,0.25);border-radius:24px;padding:64px 48px;position:relative;overflow:hidden}
+.cta-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#C2722E,#E8A66A,#C2722E)}
+.cta-inner h2{font-size:clamp(28px,3.5vw,40px);font-weight:800;color:var(--text);margin-bottom:16px;letter-spacing:-0.5px}
+.cta-inner p{color:var(--muted);font-size:17px;margin-bottom:36px;line-height:1.7}
+.cta-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid rgba(194,114,46,0.1);padding:40px 5%}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.footer-logo{display:flex;align-items:center;gap:10px}
+.footer-logo svg{width:28px;height:28px;border-radius:6px}
+.footer-logo-text{font-family:'Inter',sans-serif;font-weight:600;font-size:15px;color:var(--text);letter-spacing:2px}
+.footer-links{display:flex;gap:24px}
+.footer-links a{color:var(--muted);font-size:13px;text-decoration:none;font-family:'Inter',sans-serif}
+.footer-links a:hover{color:var(--accent2)}
+.footer-copy{color:var(--muted);font-size:13px;font-family:'Karla',sans-serif}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:40px}
+  .hero-right{display:none}
+  .problem-grid{grid-template-columns:1fr;gap:40px}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .how-steps{grid-template-columns:1fr 1fr;gap:32px}
+  .how-steps::before{display:none}
+  .tech-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .features-grid{grid-template-columns:1fr}
+  .tech-grid{grid-template-columns:1fr 1fr}
+  .cta-inner{padding:40px 24px}
+  .footer-inner{flex-direction:column;text-align:center}
+  .footer-links{flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 512 512" width="32" height="32" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vlt-grad1-nav" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C2722E"/><stop offset="100%" stop-color="#E8A66A"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="#0C0806"/><circle cx="256" cy="256" r="148" fill="none" stroke="#C2722E" stroke-width="4" opacity="0.45"/><circle cx="256" cy="256" r="108" fill="none" stroke="#C2722E" stroke-width="4" opacity="0.65"/><circle cx="256" cy="256" r="60" fill="none" stroke="#E8A66A" stroke-width="5"/><circle cx="256" cy="256" r="6" fill="none" stroke="#E8A66A" stroke-width="4"/><line x1="88" y1="256" x2="188" y2="256" stroke="#C2722E" stroke-width="4" opacity="0.5"/><line x1="324" y1="256" x2="424" y2="256" stroke="#C2722E" stroke-width="4" opacity="0.5"/><line x1="256" y1="88" x2="256" y2="188" stroke="#C2722E" stroke-width="4" opacity="0.5"/><line x1="256" y1="324" x2="256" y2="424" stroke="#C2722E" stroke-width="4" opacity="0.5"/><line x1="360" y1="152" x2="375" y2="137" stroke="#E8A66A" stroke-width="4"/><line x1="152" y1="152" x2="137" y2="137" stroke="#E8A66A" stroke-width="4"/><line x1="360" y1="360" x2="375" y2="375" stroke="#E8A66A" stroke-width="4"/><line x1="152" y1="360" x2="137" y2="375" stroke="#E8A66A" stroke-width="4"/><path d="M 256 148 A 108 108 0 0 1 364 256" fill="none" stroke="#E8A66A" stroke-width="6" stroke-linecap="round"/><path d="M 290 224 A 46 46 0 1 0 284 302" fill="none" stroke="#E8A66A" stroke-width="5" stroke-linecap="round"/><polyline points="275,312 284,302 294,310" fill="none" stroke="#E8A66A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="nav-logo-text">VELTRO</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#tech">Stack</a>
+      <a href="#cta" class="btn-nav">Request Access</a>
+    </div>
+  </div>
+</nav>
+
+<div style="max-width:1200px;margin:0 auto">
+<section style="padding:0">
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-badge"><span></span>Solana Devtools — Prototype</div>
+    <h1>Replay <em>real state.</em><br>Catch bugs before<br>mainnet does.</h1>
+    <p class="hero-tagline">Veltro snapshots live mainnet account state at any slot and replays arbitrary transaction sequences in a fully deterministic local sandbox — no validator, no surprises.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Request Early Access</a>
+      <a href="#how" class="btn-secondary">See How It Works &rarr;</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-visual-bar">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+        <span style="color:var(--muted);font-size:12px;margin-left:8px;font-family:'Inter',sans-serif">veltro — terminal</span>
+      </div>
+      <div><span class="code-comment"># Snapshot mainnet state at slot 280441200</span></div>
+      <div><span class="code-cmd">$ veltro snapshot</span> <span class="code-path">--slot 280441200 \</span></div>
+      <div style="padding-left:16px"><span class="code-path">--accounts lending.json</span></div>
+      <div style="margin-top:8px"><span class="code-ok">✓</span> <span style="color:var(--muted)">Fetched 147 accounts via getMultipleAccounts</span></div>
+      <div><span class="code-ok">✓</span> <span style="color:var(--muted)">Serialized to slot-280441200.ndjson</span></div>
+      <div style="margin-top:12px"><span class="code-comment"># Replay liquidation scenario</span></div>
+      <div><span class="code-cmd">$ veltro replay</span> <span class="code-path">tests/liquidation.ts</span></div>
+      <div style="margin-top:8px"><span class="code-ok">✓</span> <span style="color:var(--muted)">BankForks sandbox initialized</span></div>
+      <div><span class="code-ok">✓</span> <span style="color:var(--muted)">Sysvar: Clock.slot = 280441200</span></div>
+      <div><span class="code-ok">✓</span> <span style="color:var(--muted)">Executing 4 transactions...</span></div>
+      <div style="margin-top:4px"><span style="color:#f87171">✗</span> <span style="color:#f87171">Assert failed: reserve.liquidity.available</span></div>
+      <div style="padding-left:16px;color:#f87171;font-size:12px">expected 0, got 4200000 lamports</div>
+      <div style="margin-top:8px;color:var(--accent2);font-size:12px">→ State bug reproduced. Slot 280441200 confirmed.</div>
+    </div>
+  </div>
+</div>
+</section>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="container">
+    <div class="problem-grid">
+      <div>
+        <div class="section-label">The Problem</div>
+        <h2 class="section-title">Blank-ledger tests lie to you.</h2>
+        <p class="section-sub">Standard Solana test frameworks spin up a clean local validator with synthetic accounts. Real protocols have years of accumulated state — historical rent epochs, entangled CPI call stacks, and time-sensitive sysvar conditions that blank environments silently discard. Your tests pass. Mainnet disagrees.</p>
+        <div style="margin-top:32px;padding:20px 24px;background:rgba(194,114,46,0.06);border-left:3px solid var(--accent);border-radius:0 12px 12px 0">
+          <p style="font-size:14px;color:var(--muted);font-style:italic;line-height:1.7">"We had 100% test coverage. The liquidation bot still drained the reserve pool on mainnet. The epoch boundary condition was never reachable in a clean ledger."</p>
+          <p style="margin-top:10px;font-size:13px;font-family:'Inter',sans-serif;font-weight:600;color:var(--accent2)">— DeFi protocol engineer, Solana ecosystem</p>
+        </div>
+      </div>
+      <div class="problem-right">
+        <div class="problem-card">
+          <div class="problem-icon">&#9888;</div>
+          <div>
+            <h4>Synthetic State Blindspots</h4>
+            <p>Blank validators can't replicate real account rent epochs, accumulated interest state, or multi-protocol interdependencies that only exist on live chains.</p>
+          </div>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">&#128260;</div>
+          <div>
+            <h4>CPI Context Stripping</h4>
+            <p>Complex cross-program invocation chains carry call stack context that synthetic environments strip entirely, masking entire classes of reentrancy and ordering bugs.</p>
+          </div>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">&#128336;</div>
+          <div>
+            <h4>Time-Sensitive Logic Gaps</h4>
+            <p>Epoch-gated vaults, liquidation thresholds, and oracle staleness checks depend on exact Clock and EpochSchedule sysvar state — impossible to fake accurately without mainnet data.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;margin-bottom:0">
+      <div>
+        <div class="section-label">Core Capabilities</div>
+        <h2 class="section-title">Everything your tests are missing.</h2>
+      </div>
+      <div>
+        <p class="section-sub" style="font-size:15px">Veltro is built on a forked BankForks harness that injects real account state directly into Solana's runtime — not a simulation, the actual execution engine.</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-num">01 / SNAPSHOT</span>
+        <h3>Slot-Anchored State Capture</h3>
+        <p>Run <code style="color:var(--accent2);font-size:13px">veltro snapshot</code> to fetch any set of accounts at an exact slot via <code style="color:var(--accent2);font-size:13px">getMultipleAccounts</code> or bulk-capture entire protocol account graphs with <code style="color:var(--accent2);font-size:13px">getProgramAccounts</code>. State is serialized to a portable NDJSON manifest with full deduplication and size budgeting.</p>
+        <span class="feature-accent">slot-280441200.ndjson →</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">02 / SANDBOX</span>
+        <h3>BankForks Runtime Injection</h3>
+        <p>No full validator required. Veltro's Rust harness loads your snapshot manifest and injects accounts directly into a sandboxed BankForks instance, preserving historical rent epochs, sysvar conditions, and the exact runtime context that existed at that slot.</p>
+        <span class="feature-accent">Rust harness, zero setup →</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">03 / DSL</span>
+        <h3>TypeScript Test Authoring</h3>
+        <p>Write multi-transaction test scenarios in the <code style="color:var(--accent2);font-size:13px">@veltro/test</code> DSL referencing real account pubkeys. Anchor IDL-aware schema validation, per-step delta assertion hooks, and readable test structure designed for protocol engineers.</p>
+        <span class="feature-accent">@veltro/test →</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">04 / DIFF</span>
+        <h3>Differential Binary Mode</h3>

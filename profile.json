@@ -1,0 +1,118 @@
+{
+  "profile": {
+    "project_name": "Veltro",
+    "tagline": "Deterministic replay testing for Solana programs — catch state bugs before mainnet does.",
+    "full_description": "Veltro lets Solana program engineers snapshot real mainnet or devnet account state at a specific slot, then replay arbitrary transaction sequences against that frozen state in a local sandbox — no full validator required. It uses a forked BankForks harness to inject snapshotted accounts directly into Solana's runtime, preserving historical rent epochs, sysvar conditions, and CPI call stack context that blank-ledger test frameworks strip away. Developers write multi-transaction test scenarios in a TypeScript DSL referencing real account pubkeys, with assertion hooks on account deltas and a differential mode that diffs resulting state byte-by-byte across two program binary versions. A GitHub Action replays the full suite against the latest mainnet snapshot on every PR, surfacing emergent state bugs in CI before they reach production. Veltro targets DeFi protocols and infra teams with complex CPI chains or time-sensitive state logic such as lending liquidations and epoch-gated vaults.",
+    "category": "devtools",
+    "stage": "prototype",
+    "chain": "solana",
+    "tech_stack": [
+      "Rust (BankForks runtime-test harness fork)",
+      "Solana RPC getMultipleAccounts / getProgramAccounts snapshot APIs",
+      "Anchor IDL parsing for account schema validation",
+      "TypeScript DSL (test scenario authoring)",
+      "NDJSON slot-anchored account manifests",
+      "Solana sysvar simulation (Clock, EpochSchedule, Rent)",
+      "GitHub Actions CLI integration",
+      "JUnit XML test reporter"
+    ],
+    "ai_tools": [
+      "Cursor",
+      "Claude Code",
+      "GitHub Copilot"
+    ],
+    "team_description": "The founding team includes a former Solana Labs runtime engineer with deep experience in BankForks internals and account state management, paired with a protocol engineer who has shipped and audited multiple Anchor-based DeFi programs on mainnet. Together they have direct exposure to the production failure modes Veltro is built to prevent.",
+    "roadmap": [
+      {
+        "quarter": "Q1 2026",
+        "status": "completed",
+        "goal": "Ship a working CLI prototype that snapshots mainnet account state and replays a single transaction deterministically in a local BankForks sandbox.",
+        "deliverables": [
+          "CLI command `veltro snapshot` that fetches account data via getMultipleAccounts and serializes it to a slot-anchored NDJSON manifest",
+          "BankForks harness in Rust that loads the manifest and injects accounts into a sandboxed runtime instance without starting a full validator",
+          "End-to-end smoke test reproducing a known mainnet liquidation failure on a Solana lending protocol using a captured slot-280441200 snapshot"
+        ]
+      },
+      {
+        "quarter": "Q2 2026",
+        "status": "in_progress",
+        "goal": "Release the TypeScript DSL for multi-transaction test authoring, differential mode, and a public GitHub Action for CI integration.",
+        "deliverables": [
+          "TypeScript DSL package (`@veltro/test`) supporting multi-step transaction sequences with per-account delta assertion hooks and Anchor IDL-aware account schema validation",
+          "Differential replay mode that executes the same test suite against two program binaries and outputs a byte-level diff of resulting account state",
+          "GitHub Action (`veltro-replay`) that auto-fetches the latest mainnet snapshot and runs the full test suite on every pull request, emitting JUnit XML results"
+        ]
+      },
+      {
+        "quarter": "Q3 2026",
+        "status": "upcoming",
+        "goal": "Expand snapshot coverage to full program account sets, add sysvar time-travel controls, and onboard five DeFi protocol teams as design partners.",
+        "deliverables": [
+          "getProgramAccounts-based bulk snapshot mode that captures entire protocol account graphs in a single command with deduplication and size budgeting",
+          "Sysvar time-travel API in the TypeScript DSL allowing tests to pin or advance Clock slot, epoch, and Rent exempt threshold mid-sequence",
+          "Onboarding documentation, a sample test suite for a reference Anchor lending program, and recorded feedback sessions with five design partner protocol teams"
+        ]
+      }
+    ],
+    "links": {
+      "website": "",
+      "github": "",
+      "telegram": ""
+    },
+    "logo_path": "/Users/aliev_murat/Documents/Claude/Projects/SURGE/startup-generator/output/projects/Veltro/logo.svg",
+    "pitch_deck_path": "/Users/aliev_murat/Documents/Claude/Projects/SURGE/startup-generator/output/projects/Veltro/pitch_deck.pdf",
+    "pitch_video_url": ""
+  },
+  "metadata": {
+    "generated_at": "2026-04-13T09:19:24.760400",
+    "source": "startup_generator",
+    "founder": "Founded by AI",
+    "original_idea": {
+      "project_name": "Veltro",
+      "tagline": "Deterministic replay testing for Solana programs — catch state bugs before mainnet does.",
+      "category": "devtools",
+      "stage": "prototype",
+      "chain": "solana",
+      "problem": "Solana programs fail in production due to slot-dependent state transitions, account reordering, and CPI call stack edge cases that local validators never reproduce accurately. Existing test frameworks like solana-program-test spin up a blank ledger, stripping away the real account state, historical rent epochs, and sysvar conditions that trigger the actual bugs. Teams discover these only after a mainnet incident — often mid-liquidity event.",
+      "solution": "Veltro lets developers snapshot real mainnet or devnet account state at a specific slot, then replay arbitrary transaction sequences against that frozen state in a local sandbox. It uses Solana's Bank interface via a forked BankForks harness, serializes account data with a compact slot-anchored manifest, and runs differential assertion checks across multiple program versions in parallel. Developers write test scenarios in a TypeScript DSL that references real account pubkeys, letting them reproduce exact failure conditions from production traces.",
+      "target_user": "Solana program engineers at DeFi protocols, gaming studios, and infra teams who ship on-chain programs and need confidence beyond what Anchor's default test suite provides. Particularly valuable for teams with complex CPI chains or time-sensitive state (lending liquidations, epoch-gated vaults).",
+      "unique_insight": "The hardest Solana bugs are not logic errors in isolation — they are emergent behaviors that only appear when program logic meets specific historical account state, and no current tooling lets you deterministically recreate that collision in CI.",
+      "tech_stack": [
+        "Rust (BankForks / runtime-test harness fork)",
+        "Solana RPC getMultipleAccounts + getProgramAccounts snapshot APIs",
+        "Anchor IDL parsing for account schema validation",
+        "TypeScript DSL (test scenario authoring)",
+        "NDJSON slot-anchored account manifests",
+        "GitHub Actions integration via CLI",
+        "Solana sysvar simulation (Clock, EpochSchedule, Rent)"
+      ],
+      "core_features": [
+        "Mainnet/devnet account snapshot at arbitrary slot with one CLI command (`veltro snapshot --slot 280441200 --accounts <list>`)",
+        "Deterministic local replay sandbox that injects snapshotted accounts into a BankForks instance without spinning a full validator",
+        "TypeScript test DSL for composing multi-transaction sequences against real pubkeys with assertion hooks on account deltas",
+        "Differential mode: run the same transaction suite against two program binary versions and diff the resulting account state byte-by-byte",
+        "CI-ready JUnit XML output and a GitHub Action that auto-replays against the latest mainnet snapshot on every PR"
+      ],
+      "why_now": "Solana's program deployment volume doubled in late 2025 following the Firedancer client launch, bringing a new wave of teams shipping complex on-chain logic without battle-tested testing infrastructure. The gap between what solana-program-test simulates and what mainnet actually looks like has become the leading cause of protocol exploits and emergency upgrade votes in early 2026."
+    },
+    "design_dna": {
+      "heading_font": "Inter",
+      "body_font": "Karla",
+      "palette_name": "midnight_copper",
+      "palette": {
+        "name": "midnight_copper",
+        "bg": "#0C0806",
+        "surface": "#1A1410",
+        "accent": "#C2722E",
+        "accent2": "#E8A66A",
+        "text": "#FEF3C7",
+        "dim": "#8A7050",
+        "mode": "dark"
+      },
+      "layout": "asymmetric",
+      "mood": "gradient_rich",
+      "animation": "none",
+      "corner_radius": "16px"
+    }
+  }
+}
